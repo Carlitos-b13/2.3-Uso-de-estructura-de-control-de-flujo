@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluador de Números</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            background: linear-gradient(135deg, #e0eafc, #cfdef3);
+        }
+
+        .container { 
+            background: #ffffff; 
+            padding: 2rem; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            width: 380px; 
+            max-width: 90%;
+        }
+
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-bottom: 20px; 
+        }
+
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 15px; 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            font-size: 1em; 
+        }
+
+        button { 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: none; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s; 
+        }
+
+        .btn-eval { 
+            background: #4e73df; 
+            color: white; 
+            width: 62%; 
+        }
+
+        .btn-eval:hover { 
+            background: #2e59d9; 
+        }
+
+        .btn-clear { 
+            background: #858796; 
+            color: white; 
+            width: 35%; 
+        }
+
+        .btn-clear:hover { 
+            background: #6c757d; 
+        }
+
+        #resultado { 
+            margin: 20px 0; 
+            padding: 12px; 
+            text-align: center; 
+            font-weight: bold; 
+            border-radius: 10px; 
+            min-height: 30px; 
+            background: #f0f0f0; 
+            transition: 0.3s; 
+        }
+
+        .stats { 
+            background: #f8f9fc; 
+            padding: 12px; 
+            border-radius: 10px; 
+            margin-bottom: 15px; 
+            font-size: 0.9em; 
+        }
+
+        .stats div { 
+            margin-bottom: 5px; 
+        }
+
+        ul { 
+            list-style: none; 
+            padding: 0; 
+            max-height: 180px; 
+            overflow-y: auto; 
+            border-top: 1px solid #ddd; 
+            margin-top: 10px; 
+        }
+
+        li { 
+            padding: 8px 10px; 
+            border-bottom: 1px solid #eee; 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 0.95em; 
+            border-radius: 5px;
+            transition: 0.2s; 
+        }
+
+        li:hover { 
+            background: #f1f3f6; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Evaluador de Números</h2>
+        <input type="text" id="numeroInput" placeholder="Ingresa un número">
+        <div style="display: flex; justify-content: space-between;">
+            <button class="btn-eval" id="btnEvaluar">Evaluar</button>
+            <button class="btn-clear" id="btnLimpiar">Limpiar</button>
+        </div>
+        <div id="resultado">Esperando...</div>
+        <div class="stats">
+            <div>Total evaluados: <span id="contador">0</span></div>
+            <div>Número máximo: <span id="maximo">-</span></div>
+        </div>
+        <h4>Historial:</h4>
+        <ul id="historial"></ul>
+    </div>
+
+    <script>
+        let historialNumeros = [];
+
+        function evaluarNumero(valor) {
+            if (valor.trim() === "") return { msg: "Por favor ingresa un número", color: "black", error: true };
+            let num = Number(valor);
+            if (isNaN(num)) return { msg: "Entrada no válida", color: "black", error: true };
+            if (num > 1000) return { msg: "Número demasiado alto", color: "black", error: true };
+            if (num < 0) return { msg: "Número negativo", color: "red" };
+            if (num <= 10) return { msg: "Número pequeño", color: "blue" };
+            if (num <= 50) return { msg: "Número mediano", color: "orange" };
+            return { msg: "Número grande", color: "green" };
+        }
+
+        document.getElementById("btnEvaluar").onclick = function() {
+            const input = document.getElementById("numeroInput");
+            const resElement = document.getElementById("resultado");
+            const lista = document.getElementById("historial");
+            
+            const analisis = evaluarNumero(input.value);
+            resElement.innerText = analisis.msg;
+            resElement.style.color = analisis.color;
+            resElement.style.background = analisis.error ? "#f0f0f0" : "#e8f0fe";
+
+            let num = Number(input.value);
+            if (!analisis.error) {
+                historialNumeros.push(num);
+                let li = document.createElement("li");
+                li.innerHTML = "<span>" + num + "</span> <b style='color:" + analisis.color + "'>" + analisis.msg + "</b>";
+                lista.prepend(li);
+                document.getElementById("contador").innerText = historialNumeros.length;
+                document.getElementById("maximo").innerText = Math.max(...historialNumeros);
+                input.value = "";
+            }
+        };
+
+        document.getElementById("btnLimpiar").onclick = function() {
+            historialNumeros = [];
+            document.getElementById("numeroInput").value = "";
+            document.getElementById("resultado").innerText = "Esperando...";
+            document.getElementById("resultado").style.color = "black";
+            document.getElementById("resultado").style.background = "#f0f0f0";
+            document.getElementById("historial").innerHTML = "";
+            document.getElementById("contador").innerText = "0";
+            document.getElementById("maximo").innerText = "-";
+        };
+    </script>
+</body>
+</html>
